@@ -1,4 +1,4 @@
-import React from 'react';
+import * as React from 'react';
 const paths:Record<string,React.ReactNode>={
   logo:<><path d="M3 3h18v18H3z M7 3v10h6V7h4v10H7 M3 17h4 M17 3v4 M13 21v-4"/></>,
   sim:<><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 7h6v5h4v5H7v-5"/></>,

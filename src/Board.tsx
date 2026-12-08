@@ -1,4 +1,5 @@
-import React,{useLayoutEffect,useRef,useState} from 'react';
+import * as React from 'react';
+import {useLayoutEffect,useRef,useState} from 'react';
 import {ends} from './core.ts';
 import {read} from './events.ts';
 import type {Frame,Run} from './simulation.ts';

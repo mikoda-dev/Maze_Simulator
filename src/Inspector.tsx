@@ -1,4 +1,5 @@
-import React,{useState} from 'react';
+import * as React from 'react';
+import {useState} from 'react';
 import {coord,ends,estimate} from './core.ts';
 import type {Run,Frame} from './simulation.ts';
 import {lessons,stepOf} from './education.ts';
