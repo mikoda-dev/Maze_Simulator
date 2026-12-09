@@ -46,7 +46,7 @@ function App(){
    let w:Worker|undefined;const timer=setTimeout(()=>{
     w=new Worker(new URL('./worker.ts',import.meta.url),{type:'module'});w.onmessage=e=>{
       if(e.data.type==='error'){Err(e.data.error);return;}
-      const ls=(e.data.runs as Run[]).map(r=>new Timeline(r));Lines(ls);
+      const ls=(e.data.runs as Run[]).map((r,i)=>new Timeline(r,e.data.snapshots?.[i]));Lines(ls);
       if(first.current&&ls.length){I(ls[0].run.tape.length);first.current=false;}
     };w.onerror=e=>Err(e.message||'計算を開始できませんでした。');
     w.postMessage({type:'simulate',config:c,tracks:activeTracks,mode} satisfies Job);

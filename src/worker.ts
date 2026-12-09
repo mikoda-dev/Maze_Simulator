@@ -1,5 +1,5 @@
 import {generate} from './generation.ts';
-import {simulate} from './simulation.ts';
+import {simulate,Timeline} from './simulation.ts';
 import {search} from './search.ts';
 import type {Job,Row} from './jobs.ts';
 import type {Config,Search,Gen} from './core.ts';
@@ -10,12 +10,18 @@ self.onmessage=(message:MessageEvent<Job>)=>{
     if(job.type==='simulate'){
       const base=job.mode==='search'?generate(job.config):undefined;
       const optimum=base?search(base,job.config,'dijkstra').cost:null;
+      const cache=new Map<string,ReturnType<typeof simulate>>();
       const runs=job.tracks.map(({id,options})=>{
+        const key=JSON.stringify([id,options]);const cached=cache.get(key);if(cached)return cached;
         const c={...job.config,...options};const r=simulate(c,job.mode,id,true,base,optimum);
         const start=performance.now();
         if(base)search(base,c,id as Search);else generate({...c,generator:id as Gen});
-        r.ms=performance.now()-start;return r;});
-      self.postMessage({type:'runs',runs});return;
+        r.ms=performance.now()-start;cache.set(key,r);return r;});
+      const checkpoints=new Map<ReturnType<typeof simulate>,Timeline['checkpoints']>();
+      for(const r of cache.values())if(r.tape.length>65536){const t=new Timeline(r);t.seek(r.tape.length);checkpoints.set(r,t.checkpoints);}
+      const payload={type:'runs',runs,snapshots:runs.map(r=>checkpoints.get(r))};
+      const port=self as unknown as {postMessage:(payload:unknown,transfer:ArrayBuffer[])=>void};
+      port.postMessage(payload,Array.from(cache.values()).flatMap(r=>r.tape.pages.map(p=>p.buffer as ArrayBuffer)));return;
     }
     const count=job.count??10,rows:Row[]=[],sweep=job.sweep??'none';
     const scenarios=sweep==='size'?[15,31,61,101]:sweep==='loop'?[0,10,30,60,100]:[0];

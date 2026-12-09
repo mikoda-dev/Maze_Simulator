@@ -45,8 +45,7 @@ export function advance(s:Frame,run:Run,index:number){
     case 'remove':if(run.id==='backtrack')s.backs++;remove();break;
     case 'run':case 'erase':case 'commitWalk':case 'stale':remove();break;
     case 'push':{
-      const reverse=p< -1||(run.id==='bidirectional'&&v===(run.c.goal<0?s.front.length-1:run.c.goal)&&p===-1);
-      if(reverse){s.reverse[v]=p< -1?-p-2:-1;s.side[v]|=2;}else{s.parent[v]=p;s.side[v]|=1;}
+      if(p< -1){s.reverse[v]=-p-3;s.side[v]|=2;}else{s.parent[v]=p;s.side[v]|=1;}
       s.dist[v]=g;add();s.added++;break;
     }
     case 'pop':remove();s.expanded++;if(!s.visited[v])s.unique++;s.visited[v]=1;break;
@@ -61,10 +60,13 @@ function cloneFrame(s:Frame):Frame{
 }
 export class Timeline {
   run:Run; state:Frame; checkpoints=new Map<number,Frame>();interval:number;
-  constructor(run:Run){this.run=run;this.state=makeState(run);this.interval=Math.max(128,Math.ceil(run.tape.length/24));}
+  constructor(run:Run,checkpoints?:Map<number,Frame>){this.run=run;this.state=makeState(run);this.interval=Math.max(128,Math.ceil(run.tape.length/64));if(checkpoints)this.checkpoints=checkpoints;}
   seek(target:number){const at=Math.max(0,Math.min(this.run.tape.length,Math.floor(target)));
-    if(this.state.steps>at){let k=Math.floor(at/this.interval)*this.interval;while(k>0&&!this.checkpoints.has(k))k-=this.interval;
-      this.state=k?cloneFrame(this.checkpoints.get(k)!):makeState(this.run);}
+    let k=Math.floor(at/this.interval)*this.interval;
+    if(this.state.steps>at||k>this.state.steps){
+      while(k>0&&!this.checkpoints.has(k))k-=this.interval;
+      if(this.state.steps>at||k>this.state.steps)this.state=k?cloneFrame(this.checkpoints.get(k)!):makeState(this.run);
+    }
     while(this.state.steps<at){advance(this.state,this.run,this.state.steps);
       if(this.state.steps%this.interval===0&&!this.checkpoints.has(this.state.steps))this.checkpoints.set(this.state.steps,cloneFrame(this.state));}
     return this.state;
