@@ -1,4 +1,26 @@
 import {test,expect} from '@playwright/test';
+test('一手進む、一手戻る、シークのすべてでフェーズが盤面と同期する', async ({page}) => {
+  await page.goto('/');
+  const phase = page.getByTestId('phase');
+  const note = page.getByRole('region', {name:'一手の解説'});
+  const next = page.getByRole('button', {name:'1ステップ進む'});
+  await expect(phase).toHaveText('開始前');
+  await next.click();
+  await expect(phase).toHaveText('開始候補の登録');
+  const first = await note.innerText();
+  await next.click();
+  await expect(phase).toHaveText('探索セルの展開');
+  await next.click();
+  await expect(phase).toHaveText('隣接セルの判定');
+  await page.getByRole('button', {name:'1ステップ戻る'}).click();
+  await expect(phase).toHaveText('探索セルの展開');
+  await page.getByRole('button', {name:'1ステップ戻る'}).click();
+  expect(await note.innerText()).toBe(first);
+  await page.getByRole('button', {name:'最後まで即時実行'}).click();
+  await expect(phase).toHaveText('完了');
+  await page.getByRole('slider', {name:'タイムライン'}).press('Home');
+  await expect(phase).toHaveText('開始前');
+});
 test('再生、一時停止、巻き戻し、画面とテーマを切り替える',async({page})=>{
  await page.goto('/');await expect(page.locator('canvas')).toHaveCount(1);
  await page.getByRole('button',{name:'停止して先頭へ'}).click();

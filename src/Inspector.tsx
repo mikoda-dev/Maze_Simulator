@@ -6,7 +6,7 @@ import {lessons,stepOf} from './education.ts';
 import {read} from './events.ts';
 import {Icon} from './icons.tsx';
 const fmt=(n:number)=>Number.isInteger(n)?String(n):n.toLocaleString('ja-JP',{maximumFractionDigits:2});
-const decisions=['','未発見、またはより浅く到達できます。次の候補に加えます。','この方向からはすでに同等以上の条件で発見済みです。','次の一歩が深さ制限を超えます。','既知の経路より安く到達できます。累積コストを更新します。','新しい経路のコストは既知の値以上です。','反対側の探索が到達済みです。二つの経路がつながります。'];
+import {decisions} from './phases.ts';
 export function Inspector({run,frame:s,cell}:{run:Run;frame:Frame;cell:number|null}){
   const [tab,select]=useState('統計');const lesson=lessons[run.id],m=run.maze,gen=run.mode==='generate',end=s.steps===run.tape.length;
   const e=s.steps?read(run.tape,s.steps-1):null,line=stepOf(run.id,e?.[0]);
